@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop vinhmoddz - Ultimate AI Control</title>
+    <style>
+        :root { --bg: #f0f2f5; --text: #1c1e21; --card: #ffffff; --accent: #27ae60; --balance-bg: #2d3436; }
+        [data-theme="dark"] { --bg: #18191a; --text: #e4e6eb; --card: #242526; --balance-bg: #000; }
+        body { background: var(--bg); color: var(--text); font-family: sans-serif; margin: 0; transition: 0.3s; }
+        
+        /* MÀN HÌNH KHÓA BẮT BUỘC */
+        #authLock { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .auth-card { background: var(--card); padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); width: 90%; max-width: 400px; text-align: center; }
+        
+        #mainApp { display: none; }
+        #header { position: fixed; top: 0; width: 100%; height: 60px; background: var(--card); display: flex; align-items: center; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000; box-sizing: border-box; }
+        #balanceHeader { margin-left: 15px; background: var(--balance-bg); color: #00ff00; padding: 5px 15px; border-radius: 20px; border: 1px solid #00ff00; font-weight: bold; font-family: monospace; }
+        
+        #sideMenu { position: fixed; top: 0; left: -300px; width: 280px; height: 100%; background: var(--card); box-shadow: 5px 0 15px rgba(0,0,0,0.3); transition: 0.4s; z-index: 2000; padding: 20px; box-sizing: border-box; overflow-y: auto; }
+        #overlay { display: none; position: fixed; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1500; }
+        
+        /* VINHMOD AI - CHỈ DÀNH CHO ADMIN */
+        #adminAI { display: none; background: #2d3436; color: #f1c40f; padding: 15px; border-radius: 10px; margin-bottom: 15px; border: 2px solid #f1c40f; }
+        #aiMsg { font-size: 12px; color: #00ff00; background: #000; padding: 5px; border-radius: 5px; margin: 10px 0; min-height: 30px; }
+
+        input, select, button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; }
+        .btn-green { background: var(--accent); color: white; border: none; font-weight: bold; cursor: pointer; }
+
+        .content { margin-top: 80px; padding: 15px; display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; }
+        .product-card { background: var(--card); padding: 15px; border-radius: 12px; width: 100%; max-width: 320px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-top: 5px solid var(--accent); }
+        #adminBar { display: none; position: fixed; bottom: 0; width: 100%; background: #c0392b; color: white; padding: 10px; text-align: center; z-index: 3000; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div id="authLock">
+        <div class="auth-card">
+            <h2 id="authTitle">XÁC MINH TRUY CẬP</h2>
+            <div id="loginForm">
+                <input type="text" id="userIn" placeholder="Tên đăng nhập">
+                <input type="password" id="passIn" placeholder="Mật khẩu">
+                <button class="btn-green" onclick="handleLogin()">VÀO CỬA HÀNG</button>
+                <p style="font-size:12px; cursor:pointer;" onclick="toggleAuth(true)">Chưa có tài khoản? Đăng ký</p>
+            </div>
+            <div id="regForm" style="display:none;">
+                <input type="text" id="regUser" placeholder="Tên tài khoản">
+                <input type="email" id="regEmail" placeholder="Gmail nhận mã">
+                <input type="password" id="regPass" placeholder="Mật khẩu">
+                <button class="btn-green" onclick="alert('Đã gửi mã OTP 6 số về Gmail!')">NHẬN MÃ OTP</button>
+                <input type="text" id="otpIn" placeholder="Nhập mã 6 số">
+                <button class="btn-green" style="background:#2980b9;" onclick="location.reload()">HOÀN TẤT</button>
+                <p style="font-size:12px; cursor:pointer;" onclick="toggleAuth(false)">Quay lại Đăng nhập</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainApp">
+        <div id="header">
+            <div onclick="toggleMenu()" style="font-size: 25px; cursor: pointer;">☰</div>
+            <div id="balanceHeader">Số dư: <span id="money">0</span>đ</div>
+            <button onclick="toggleTheme()" style="width:auto; margin-left:auto;">🌙/☀️</button>
+        </div>
+
+        <div id="sideMenu">
+            <div id="adminAI">
+                <h4 style="margin:0;">🤖 VINHMOD AI (ADMIN)</h4>
+                <div id="aiMsg">Sếp ra lệnh đi! (VD: "Chỉnh kho Itachi 50")</div>
+                <input type="text" id="aiIn" placeholder="Nhập lệnh điều khiển...">
+                <button onclick="controlAI()" style="background:#f1c40f; color:#000; border:none; padding:8px; font-weight:bold;">THỰC THI</button>
+            </div>
+
+            <h3 style="text-align:center;">MENU</h3>
+            <hr>
+            <h4>💳 NẠP THẺ TỰ ĐỘNG</h4>
+            <input type="text" id="cCode" placeholder="Mã thẻ cào">
+            <button onclick="napThe()" class="btn-green" style="background:#2980b9;">NẠP NGAY</button>
+            
+            <h4>📜 LỊCH SỬ</h4>
+            <div id="logs" style="font-size:11px; max-height:100px; overflow-y:auto;"></div>
+            <button onclick="location.reload()" style="background:#555; color:#fff; margin-top:20px;">ĐĂNG XUẤT</button>
+        </div>
+
+        <div id="overlay" onclick="toggleMenu()"></div>
+        <div class="content" id="store"></div>
+
+        <div id="adminBar">
+            <b>SẾP: vinhmoddz</b> | 
+            <button onclick="balance += 1000000; updateUI();" style="width:auto; padding:2px;">+1Tr</button>
+            <button onclick="products.forEach(p=>p.sold=0); updateUI();" style="width:auto; padding:2px;">Reset Kho</button>
+        </div>
+    </div>
+
+    <script>
+        let balance = 0;
+        let usedCards = [];
+        let products = [
+            { id: 0, name: "itachi", displayName: "Itachi Ping V3", stock: 100, sold: 0, prices: { "1day": 10000, "7day": 50000, "vinhvien": 500000 } },
+            { id: 1, name: "hopper", displayName: "Hopper Plus", stock: 100, sold: 0, prices: { "1day": 15000, "7day": 70000, "vinhvien": 700000 } },
+            { id: 2, name: "clone", displayName: "Acc Clone LV 5", stock: 100, sold: 0, prices: { "default": 5000 } }
+        ];
+
+        function handleLogin() {
+            const u = document.getElementById('userIn').value;
+            const p = document.getElementById('passIn').value;
+            if(!u || !p) return alert("Nhập đủ thông tin!");
+
+            document.getElementById('authLock').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+
+            if(u === "vinhmoddz" && p === "vinhmoddz") {
+                document.getElementById('adminBar').style.display = 'block';
+                document.getElementById('adminAI').style.display = 'block';
+                alert("Chào sếp Vinh! AI đã sẵn sàng điều hành.");
+            }
+            updateUI();
+        }
+
+        function toggleAuth(isReg) {
+            document.getElementById('loginForm').style.display = isReg ? 'none' : 'block';
+            document.getElementById('regForm').style.display = isReg ? 'block' : 'none';
+            document.getElementById('authTitle').innerText = isReg ? 'ĐĂNG KÝ TÀI KHOẢN' : 'XÁC MINH TRUY CẬP';
+        }
+
+        // --- VINHMOD AI: ĐIỀU CHỈNH THÔNG SỐ ---
+        function controlAI() {
+            const input = document.getElementById('aiIn').value.toLowerCase();
+            const msg = document.getElementById('aiMsg');
+            let success = false;
+            let number = input.match(/\d+/);
+
+            if (number) {
+                products.forEach(p => {
+                    if (input.includes(p.name)) {
+                        if (input.includes("kho")) {
+                            p.stock = parseInt(number[0]);
+                            p.sold = 0;
+                            msg.innerText = `✅ Đã chỉnh kho [${p.displayName}] thành ${number[0]}!`;
+                            success = true;
+                        } else if (input.includes("giá")) {
+                            if (p.id === 2) p.prices.default = parseInt(number[0]);
+                            else p.prices['1day'] = parseInt(number[0]);
+                            msg.innerText = `✅ Đã đổi giá [${p.displayName}] thành ${parseInt(number[0]).toLocaleString()}đ!`;
+                            success = true;
+                        }
+                    }
+                });
+            }
+
+            if (!success) msg.innerText = "❌ Lệnh sai. VD: 'Chỉnh kho Itachi 50' hoặc 'Giá Clone 2000'";
+            else { updateUI(); document.getElementById('aiIn').value = ""; }
+        }
+
+        function updateUI() {
+            document.getElementById('money').innerText = balance.toLocaleString();
+            const store = document.getElementById('store'); store.innerHTML = "";
+            products.forEach(p => {
+                let opt = (p.id !== 2) ? 
+                    `<select id="t-${p.id}">
+                        <option value="1day">1 Ngày - ${p.prices['1day'].toLocaleString()}đ</option>
+                        <option value="7day">7 Ngày - ${p.prices['7day'].toLocaleString()}đ</option>
+                        <option value="vinhvien">Vĩnh viễn - ${p.prices['vinhvien'].toLocaleString()}đ</option>
+                    </select>` : `<p>Giá: <b>${p.prices.default.toLocaleString()}đ</b></p>`;
+
+                store.innerHTML += `<div class="product-card">
+                    <h3>${p.displayName}</h3>
+                    <p>Còn lại: <b style="color:green">${p.stock - p.sold}</b></p>
+                    ${opt}
+                    <button onclick="buy(${p.id})" class="btn-green">MUA NGAY</button>
+                </div>`;
+            });
+        }
+
+        function buy(id) {
+            let p = products[id];
+            let cost = (p.id !== 2) ? p.prices[document.getElementById(`t-${p.id}`).value] : p.prices.default;
+            if(balance >= cost && (p.stock - p.sold) > 0) {
+                balance -= cost; p.sold++;
+                addLog(`Mua ${p.displayName}: -${cost.toLocaleString()}đ`);
+                updateUI(); alert("Mua thành công!");
+            } else alert("Số dư không đủ hoặc hết hàng!");
+        }
+
+        function napThe() {
+            const code = document.getElementById('cCode').value.trim();
+            if(!code) return alert("Nhập mã thẻ!");
+            if(usedCards.includes(code)) return alert("Mã thẻ này đã dùng!");
+            usedCards.push(code);
+            balance += 50000;
+            addLog("Nạp thẻ: +50,000đ");
+            updateUI(); alert("Nạp thành công!");
+            document.getElementById('cCode').value = "";
+        }
+
+        function toggleMenu() { let m = document.getElementById('sideMenu'); let o = document.getElementById('overlay'); m.style.left = m.style.left === '0px' ? '-300px' : '0px'; o.style.display = o.style.display === 'block' ? 'none' : 'block'; }
+        function toggleTheme() { document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
+        function addLog(m) { const l = document.getElementById('logs'); l.innerHTML = `<div>• ${m}</div>` + l.innerHTML; }
+
+        updateUI();
+    </script>
+</body>
+</html>
+
